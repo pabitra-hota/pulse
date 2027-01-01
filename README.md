@@ -81,7 +81,7 @@ Go to [claude.ai](https://claude.ai) and sign in as usual. If the page was alrea
 
 ### Moves your chat when Claude runs out
 
-![A card says you're out of Claude messages until 2:25 PM and offers ChatGPT, Gemini, Grok, DeepSeek and Qwen](assets/screen-limit.png)
+![A card says you're out of Claude messages until 2:51 PM and offers ChatGPT, Gemini, Grok, DeepSeek and Qwen](assets/screen-limit.png)
 
 Pick an AI and Pulse opens it with a summary of your chat already in the message box. The full chat is attached as a file when anything was shortened. You read it and press send; Pulse never sends for you. It works between all six: Claude, ChatGPT, Gemini, Grok, DeepSeek and Qwen.
 
@@ -100,11 +100,10 @@ Pick an AI and Pulse opens it with a summary of your chat already in the message
 | Cost of each reply | How much each reply, chat and model takes from your 5-hour session |
 | Export | The open chat saved as a Markdown file |
 | Auto-correct | Fixes typos while you type a prompt, offline. Press Backspace right after a fix to undo it |
-| Word of the day | One English word with its meaning, sound and examples |
 | Claude skills for you | New Claude skills and plugins that match what you chat about |
 | Notifications | A warning at 75% and 90%, and a ping when a busy limit resets |
 
-Auto-correct, word of the day, skills and notifications each have a switch in Settings.
+Auto-correct, skills and notifications each have a switch in Settings.
 
 | Shortcut | Action |
 |---|---|
@@ -119,7 +118,7 @@ On a Mac, Alt is the Option key.
 
 Your usage, chats and settings stay in your browser. There is no Pulse server, no account and no tracking. What you type for auto-correct never leaves your computer.
 
-Pulse reads your usage from claude.ai with your own login. It also downloads public lists from GitHub (skills and new words) and looks up words on dictionaryapi.dev. Your chats are never part of those requests. A chat goes to another AI only when you choose one and press send there.
+Pulse reads your usage from claude.ai with your own login. It also downloads public skill lists from GitHub. Your chats are never part of those requests. A chat goes to another AI only when you choose one and press send there.
 
 ## For developers
 
@@ -128,7 +127,7 @@ Plain JavaScript, Manifest V3, no build step.
 ```
 background/    service worker: usage, history, badge, notifications
 content/       what runs on claude.ai and the other AI sites
-lib/           parsing, forecasts, chat transfer, spelling, word of the day
+lib/           parsing, forecasts, chat transfer, spelling
 popup/         Now, Trends, Chats and Settings
 onboarding/    welcome page
 tests/         unit tests and a full browser test

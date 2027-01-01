@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use Pulse or its code, please credit it with this entry."
 title: "Pulse"
 type: software
-version: 1.7.0
+version: 1.8.0
 authors:
   - family-names: "Hota"
     given-names: "Pabitra Ranjan"

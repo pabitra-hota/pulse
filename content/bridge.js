@@ -10,7 +10,7 @@
 (() => {
   "use strict";
 
-  const { PulseApi: Api, PulseUsage: U, PulseTranscript: T, PulseOverlay: O, PulseComposer: C, PulseFormat: F, PulseWords: W } = globalThis;
+  const { PulseApi: Api, PulseUsage: U, PulseTranscript: T, PulseOverlay: O, PulseComposer: C, PulseFormat: F } = globalThis;
 
   // A fresh injection (after an extension update) replaces older copies in this world.
   const TOKEN = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -23,10 +23,9 @@
     settings: "pulse:settings",
     org: "pulse:org",
     handoff: "pulse:handoff",
-    wotd: "pulse:wotd-today",
     skills: "pulse:skills-feed",
   };
-  const DEFAULT_SETTINGS = { overlay: true, meterStyle: "docked", sidebar: true, warnAt: 75, dangerAt: 90, overlayPos: null, wotd: true, wotdVoice: "", skills: true };
+  const DEFAULT_SETTINGS = { overlay: true, meterStyle: "docked", sidebar: true, warnAt: 75, dangerAt: 90, overlayPos: null, skills: true };
 
   // Gaps between post-reply refreshes: dense while claude.ai usually updates (first ~4s),
   // then backing off (cumulative ≈ 0.3, 0.8, 1.4, 2.1, 2.9, 3.8, 5.3, 8.3, 14, 26, 46s).
@@ -45,8 +44,6 @@
   let lastModelId = null;
   let overlay = null;
   let sidebar = null;
-  let wordCard = null;
-  let wordToday = null;
   let skillsCard = null;
   let skillsFeed = null;
 
@@ -283,39 +280,14 @@
 
   function render() {
     if (!alive()) return;
-    const v = { state, costs, settings, convId: currentConvId(), hidden: isAuthPage(), model: currentModel(), limitHit: Date.now() - limitHitAt < 5 * 3600e3 && !usageRecovered(), today: wordToday, skills: skillsFeed };
+    const v = { state, costs, settings, convId: currentConvId(), hidden: isAuthPage(), model: currentModel(), limitHit: Date.now() - limitHitAt < 5 * 3600e3 && !usageRecovered(), skills: skillsFeed };
     overlay?.render(v);
     sidebar?.render(v);
     skillsCard?.render(v);
-    wordCard?.render(v);
-  }
-
-  let wordRequest = null;
-  function ensureWord() {
-    if (!alive() || settings.wotd === false || wordRequest) return;
-    if (wordToday?.word && wordToday.date === W.localDate()) return;
-    wordRequest = send({ type: "pulse:wotd-get" })
-      .then((r) => {
-        if (r?.today?.word) {
-          wordToday = r.today;
-          render();
-        }
-      })
-      .finally(() => (wordRequest = null));
-  }
-
-  function markWord(status) {
-    send({ type: "pulse:wotd-mark", status }).then((r) => {
-      if (r?.today?.word) {
-        wordToday = r.today;
-        render();
-      }
-    });
   }
 
   function onOnline() {
     if (!alive()) return teardown();
-    send({ type: "pulse:wotd-online" });
     ensureSkills("online", true);
   }
 
@@ -357,7 +329,6 @@
   function mountUI() {
     document.getElementById("pulse-overlay-host")?.remove(); // leftovers from an older copy
     document.getElementById("pulse-sidebar-host")?.remove();
-    document.getElementById("pulse-word-host")?.remove();
     document.getElementById("pulse-skills-host")?.remove();
     overlay = O.create({
       onRefresh: () => refresh("manual"),
@@ -370,7 +341,6 @@
     });
     sidebar = O.createSidebarCard({ onClick: () => send({ type: "pulse:open-popup" }) });
     skillsCard = O.createSkillsCard({ onAct: onSkill });
-    wordCard = O.createWordCard({ onMark: markWord });
     render();
   }
 
@@ -399,7 +369,6 @@
       if (settings.overlay) overlay?.remount(); // cheap when nothing moved; re-docks after composer rebuilds
       if (settings.sidebar && !document.getElementById("pulse-sidebar-host")) sidebar?.remount();
       if (settings.skills !== false && !document.getElementById("pulse-skills-host")) skillsCard?.remount();
-      if (settings.wotd !== false && !document.getElementById("pulse-word-host")) wordCard?.remount();
     }, 400);
   });
   let lastModelShown = null;
@@ -410,11 +379,9 @@
     if (changes[K.state]) state = changes[K.state].newValue || null;
     if (changes[K.costs]) costs = changes[K.costs].newValue || {};
     if (changes[K.settings]) settings = { ...DEFAULT_SETTINGS, ...(changes[K.settings].newValue || {}) };
-    if (changes[K.wotd]) wordToday = changes[K.wotd].newValue || null;
     if (changes[K.skills]) skillsFeed = changes[K.skills].newValue || null;
-    if (changes[K.state] || changes[K.costs] || changes[K.settings] || changes[K.wotd] || changes[K.skills]) render();
+    if (changes[K.state] || changes[K.costs] || changes[K.settings] || changes[K.skills]) render();
     if (changes[K.settings]) {
-      ensureWord();
       ensureSkills("settings");
     }
   }
@@ -459,7 +426,6 @@
     if (!alive()) return teardown();
     if (document.visibilityState === "visible" && Date.now() - lastFetchAt > 15000) refresh("visible");
     if (document.visibilityState === "visible") {
-      ensureWord();
       ensureSkills("visible");
     }
   }
@@ -469,41 +435,35 @@
     document.removeEventListener("visibilitychange", onVisible);
     window.removeEventListener("focus", onVisible);
     window.removeEventListener("online", onOnline);
-    clearInterval(dayCheck);
     pageObserver.disconnect();
     overlay?.destroy();
     sidebar?.destroy();
-    wordCard?.destroy();
     skillsCard?.destroy();
-    overlay = sidebar = wordCard = skillsCard = null;
+    overlay = sidebar = skillsCard = null;
     try {
       chrome.storage.onChanged.removeListener(onStorage);
       chrome.runtime.onMessage.removeListener(onRuntimeMessage);
     } catch {}
   }
 
-  let dayCheck = null;
 
   async function init() {
-    const r = await chrome.storage.local.get([K.state, K.costs, K.settings, K.org, K.wotd, K.skills]);
+    const r = await chrome.storage.local.get([K.state, K.costs, K.settings, K.org, K.skills]);
     state = r[K.state] || null;
     costs = r[K.costs] || {};
     settings = { ...DEFAULT_SETTINGS, ...(r[K.settings] || {}) };
     cachedOrg = r[K.org] || null;
-    wordToday = r[K.wotd] || null;
     skillsFeed = r[K.skills] || null;
 
     window.addEventListener("message", onWindowMessage);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onVisible);
     window.addEventListener("online", onOnline);
-    dayCheck = setInterval(() => document.visibilityState === "visible" && ensureWord(), 60e3);
     chrome.storage.onChanged.addListener(onStorage);
     chrome.runtime.onMessage.addListener(onRuntimeMessage);
     pageObserver.observe(document.documentElement, { childList: true, subtree: true });
 
     mountUI();
-    ensureWord();
     ensureSkills("page-load", true);
     consumePendingHandoff();
     refresh("page-load");

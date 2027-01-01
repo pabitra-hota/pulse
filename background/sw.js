@@ -4,15 +4,13 @@
  * normalises readings, holds values from going backwards, forecasts, keeps
  * history and per-chat costs, drives the badge, alarms and notifications.
  */
-importScripts("/lib/usage.js", "/lib/forecast.js", "/lib/history.js", "/lib/api.js", "/lib/format.js", "/lib/wotd.js", "/lib/wordpack.js", "/lib/skills.js");
+importScripts("/lib/usage.js", "/lib/forecast.js", "/lib/history.js", "/lib/api.js", "/lib/format.js", "/lib/skills.js");
 
 const U = self.PulseUsage;
 const Fc = self.PulseForecast;
 const H = self.PulseHistory;
 const Api = self.PulseApi;
 const Fmt = self.PulseFormat;
-const W = self.PulseWords;
-const WP = self.PulseWordPack;
 const SK = self.PulseSkills;
 
 const K = {
@@ -24,7 +22,7 @@ const K = {
   org: "pulse:org",
   library: "pulse:library",
 };
-const DEFAULT_SETTINGS = { overlay: true, meterStyle: "docked", sidebar: true, hop: true, autocorrect: true, notify: true, warnAt: 75, dangerAt: 90, resetPing: true, overlayPos: null, wotd: true, wotdVoice: "", skills: true };
+const DEFAULT_SETTINGS = { overlay: true, meterStyle: "docked", sidebar: true, hop: true, autocorrect: true, notify: true, warnAt: 75, dangerAt: 90, resetPing: true, overlayPos: null, skills: true };
 // Tabs Pulse may open on request from its own UI (fork destinations + claude.ai pages).
 const OPENABLE = [/^https:\/\/claude\.ai\//, /^https:\/\/github\.com\//, /^https:\/\/chatgpt\.com\/$/, /^https:\/\/gemini\.google\.com\/app$/, /^https:\/\/grok\.com\/$/, /^https:\/\/chat\.deepseek\.com\/$/, /^https:\/\/chat\.qwen\.ai\/$/];
 /** The other AI sites Pulse can carry chats from/to (content/hop.js runs there). */
@@ -342,103 +340,16 @@ function ensureAlarm() {
   });
 }
 
-const WK = {
-  meta: "pulse:wotd-meta",
-  history: "pulse:wotd-history",
-  today: "pulse:wotd-today",
-  imported: "pulse:wotd-imported",
-  sync: "pulse:wotd-sync",
-};
-const WOTD_DAY_ALARM = "pulse:wotd-day";
-const WOTD_RETRY_ALARM = "pulse:wotd-retry";
-
-let bundledWords = null;
-let candidateWords = null;
-
-async function loadPackaged(file) {
-  const res = await fetch(chrome.runtime.getURL(file));
-  return res.json();
+function localDate(d = new Date()) {
+  const two = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
-async function wordBank() {
-  bundledWords ||= await loadPackaged("lib/words/bank.json");
-  return W.combineBank(bundledWords, await get(WK.imported, []));
-}
-
-async function wotdMeta() {
-  const meta = await get(WK.meta, null);
-  if (meta?.seed && meta?.installDate) return meta;
-  const fresh = { seed: W.newSeed(), installDate: W.localDate() };
-  await chrome.storage.local.set({ [WK.meta]: fresh });
-  return fresh;
-}
-
-function scheduleWordAlarm() {
-  chrome.alarms.create(WOTD_DAY_ALARM, { when: W.nextMidnight() + 5000 });
-}
-
-function wordOfTheDay() {
-  return serial(async () => {
-    const date = W.localDate();
-    const cached = await get(WK.today, null);
-    if (cached?.date === date && cached.word) return cached;
-    const [meta, history, bank] = [await wotdMeta(), await get(WK.history, []), await wordBank()];
-    const pick = W.pickWord({ date, seed: meta.seed, installDate: meta.installDate, history, bank });
-    if (!pick) return null;
-    const next = W.recordPick(history, date, pick);
-    const entry = next.find((h) => h.date === date);
-    const today = { date, word: bank.find((w) => w.id === entry.wordId), theme: entry.theme, repeat: !!entry.repeat, status: entry.status };
-    await chrome.storage.local.set({ [WK.history]: next, [WK.today]: today });
-    diag("wotd-pick", { date, word: today.word.id, theme: today.theme });
-    scheduleWordAlarm();
-    return today;
-  });
-}
-
-function markWordOfTheDay(status) {
-  return serial(async () => {
-    const today = await get(WK.today, null);
-    if (!today?.word || today.date !== W.localDate() || !["known", "review"].includes(status)) return today;
-    const nextStatus = today.status === status ? "new" : status;
-    const history = W.markWord(await get(WK.history, []), today.date, today.word.id, nextStatus);
-    const next = { ...today, status: nextStatus };
-    await chrome.storage.local.set({ [WK.history]: history, [WK.today]: next });
-    return next;
-  });
-}
-
-let wordSync = null;
-function syncWordBank(trigger) {
-  wordSync ||= (async () => {
-    try {
-      bundledWords ||= await loadPackaged("lib/words/bank.json");
-      const sync = await get(WK.sync, {});
-      const [bank, history] = [await wordBank(), await get(WK.history, [])];
-      const needsCandidates = sync.checkedOn !== W.localDate() && navigator.onLine && W.bankIsLow(history, bank);
-      if (needsCandidates) candidateWords ||= await loadPackaged("lib/words/candidates.json");
-      const res = await WP.syncWords({ sync, bank, history, candidates: candidateWords || [], online: navigator.onLine, trigger, fetchJson: WP.fetchJson });
-      await serial(async () => {
-        if (res.words.length) {
-          const imported = await get(WK.imported, []);
-          const added = W.mergeWords([...bundledWords, ...imported], res.words).added;
-          await chrome.storage.local.set({ [WK.imported]: [...imported, ...added] });
-        }
-        await chrome.storage.local.set({ [WK.sync]: res.sync });
-      });
-      if (res.sync.retryAt) chrome.alarms.create(WOTD_RETRY_ALARM, { when: res.sync.retryAt });
-      if (res.ran) diag("wotd-import", { trigger, reason: res.reason, added: res.words.length });
-      return res;
-    } finally {
-      wordSync = null;
-    }
-  })();
-  return wordSync;
-}
-
-async function refreshWordOfTheDay(trigger) {
-  const today = await wordOfTheDay().catch((e) => console.warn("[pulse] word of the day", e));
-  syncWordBank(trigger).catch((e) => console.warn("[pulse] word import", e));
-  return today;
+async function dropWordData() {
+  await chrome.storage.local.remove(["meta", "history", "today", "imported", "sync"].map((k) => `pulse:wotd-${k}`));
+  await Promise.all(["pulse:wotd-day", "pulse:wotd-retry"].map((name) => chrome.alarms.clear(name)));
+  const { wotd, wotdVoice, ...kept } = await get(K.settings, {});
+  if (wotd !== undefined || wotdVoice !== undefined) await chrome.storage.local.set({ [K.settings]: kept });
 }
 
 // ───────────────────────── events ─────────────────────────
@@ -505,7 +416,7 @@ async function buildSkillsFeed() {
   const now = Date.now();
   const profile = SK.buildProfile({ titles: await skillTitles(), have: pick(marks.have), dismissed: pick(marks.dismissed), now });
   const items = SK.pickFeed({ catalog, have: [...marks.have, ...marks.detected], dismissed: marks.dismissed, profile, now });
-  const feed = { items, ready: catalog.length > 0, date: W.localDate(new Date(now)) };
+  const feed = { items, ready: catalog.length > 0, date: localDate(new Date(now)) };
   const prev = await get(SKK.feed, null);
   if (!prev || prev.date !== feed.date || prev.ready !== feed.ready || JSON.stringify(prev.items) !== JSON.stringify(items)) await chrome.storage.local.set({ [SKK.feed]: feed });
   return feed;
@@ -580,8 +491,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     }
   }
   chrome.alarms.create(POLL_ALARM, { periodInMinutes: 1, delayInMinutes: 0.1 });
-  await wotdMeta();
-  scheduleWordAlarm();
+  await dropWordData();
   await injectIntoOpenTabs();
   setTimeout(() => refresh("install"), 1500);
   skillsFeed("install");
@@ -590,7 +500,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 chrome.runtime.onStartup.addListener(() => {
   ensureAlarm();
   skillsFeed("startup");
-  scheduleWordAlarm();
   get(K.state, null).then(updateBadge);
 });
 
@@ -601,10 +510,6 @@ chrome.alarms.onAlarm.addListener(async (a) => {
     refresh("poll");
   } else if (a.name.startsWith("pulse:reset:")) {
     onResetAlarm(a.name.slice("pulse:reset:".length));
-  } else if (a.name === WOTD_DAY_ALARM) {
-    refreshWordOfTheDay("midnight");
-  } else if (a.name === WOTD_RETRY_ALARM) {
-    syncWordBank("retry").catch((e) => console.warn("[pulse] word import", e));
   }
 });
 
@@ -664,15 +569,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return true;
     case "pulse:diagnostics":
       buildDiagnostics().then(sendResponse);
-      return true;
-    case "pulse:wotd-get":
-      refreshWordOfTheDay("open").then((today) => sendResponse({ ok: !!today, today }), () => sendResponse({ ok: false }));
-      return true;
-    case "pulse:wotd-mark":
-      markWordOfTheDay(msg.status).then((today) => sendResponse({ ok: !!today, today }), () => sendResponse({ ok: false }));
-      return true;
-    case "pulse:wotd-online":
-      syncWordBank("online").then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
       return true;
     case "pulse:clear-history":
       serial(() => chrome.storage.local.remove([K.history, K.costs, K.notified])).then(() => sendResponse({ ok: true }));

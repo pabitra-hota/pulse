@@ -15,7 +15,7 @@
     settings: "pulse:settings",
     library: "pulse:library",
   };
-  const DEFAULT_SETTINGS = { overlay: true, meterStyle: "docked", sidebar: true, autocorrect: true, notify: true, warnAt: 75, dangerAt: 90, resetPing: true, overlayPos: null, wotd: true, wotdVoice: "", skills: true };
+  const DEFAULT_SETTINGS = { overlay: true, meterStyle: "docked", sidebar: true, autocorrect: true, notify: true, warnAt: 75, dangerAt: 90, resetPing: true, overlayPos: null, skills: true };
   const RANGES = { "24h": 864e5, "7d": 7 * 864e5, "30d": 30 * 864e5 };
   const TABS = ["now", "trends", "chats", "settings"];
 
@@ -391,36 +391,9 @@
   // ───────────────────────── SETTINGS ─────────────────────────
   function renderSettings() {
     const s = data.settings;
-    for (const k of ["overlay", "sidebar", "wotd", "skills", "hop", "autocorrect", "notify", "resetPing"]) $(`s-${k}`).checked = s[k] !== false && !!(s[k] ?? true);
+    for (const k of ["overlay", "sidebar", "skills", "hop", "autocorrect", "notify", "resetPing"]) $(`s-${k}`).checked = s[k] !== false && !!(s[k] ?? true);
     $("s-meterStyle").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === (s.meterStyle || "docked")));
     for (const k of ["warnAt", "dangerAt"]) if (document.activeElement !== $(`s-${k}`)) $(`s-${k}`).value = s[k];
-    renderVoices();
-  }
-
-  let voices = [];
-  function renderVoices() {
-    const V = globalThis.PulseVoice;
-    const select = $("s-wotdVoice");
-    if (!V.canSpeak()) {
-      select.disabled = $("testVoice").disabled = true;
-      $("voiceInfo").textContent = "This browser has no text-to-speech";
-      return;
-    }
-    const ranked = V.rankVoices(voices);
-    const options = [["", "Auto (best voice)"], ...ranked.map((v) => [v.voiceURI, V.voiceLabel(v)])];
-    const key = options.map(([value]) => value).join("|");
-    if (select.dataset.key !== key) {
-      select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
-      select.dataset.key = key;
-    }
-    const wanted = data.settings.wotdVoice || "";
-    select.value = options.some(([value]) => value === wanted) ? wanted : "";
-    const chosen = V.pickVoice(voices, select.value);
-    const info = $("voiceInfo");
-    if (!chosen) info.textContent = "No English voice found. Add one in your system's speech settings";
-    else if (!chosen.localService) info.textContent = "This voice needs internet. Pick one without (online) to use it offline";
-    else if (V.isNatural(chosen)) info.replaceChildren("Offline, using ", Object.assign(document.createElement("b"), { textContent: V.voiceLabel(chosen) }));
-    else info.textContent = "Add a better English voice in your system's speech settings (Spoken Content on Mac, Speech on Windows). It works offline";
   }
 
   async function saveSettings(patch) {
@@ -503,7 +476,7 @@
     $("curExport").onclick = () => currentAction({ type: "pulse:export" }, "Exporting");
     document.querySelectorAll("#current .dest").forEach((b) => (b.onclick = () => currentAction({ type: "pulse:fork", dest: b.dataset.dest }, "Forking")));
 
-    for (const k of ["overlay", "sidebar", "wotd", "skills", "hop", "autocorrect", "notify", "resetPing"]) $(`s-${k}`).onchange = (e) => saveSettings({ [k]: e.target.checked });
+    for (const k of ["overlay", "sidebar", "skills", "hop", "autocorrect", "notify", "resetPing"]) $(`s-${k}`).onchange = (e) => saveSettings({ [k]: e.target.checked });
     $("s-meterStyle").onclick = (e) => {
       const b = e.target.closest("button[data-v]");
       if (b) saveSettings({ meterStyle: b.dataset.v });
@@ -516,22 +489,6 @@
       };
     }
     $("resetPos").onclick = () => saveSettings({ overlayPos: null });
-    $("s-wotdVoice").onchange = (e) => saveSettings({ wotdVoice: e.target.value });
-    $("testVoice").onclick = async (e) => {
-      const btn = e.currentTarget;
-      const today = (await chrome.storage.local.get("pulse:wotd-today"))["pulse:wotd-today"];
-      btn.disabled = true;
-      await globalThis.PulseVoice.speak(today?.word?.word || "articulate", { voice: $("s-wotdVoice").value });
-      btn.disabled = false;
-    };
-    globalThis.PulseVoice.loadVoices().then((list) => {
-      voices = list;
-      renderVoices();
-    });
-    globalThis.speechSynthesis?.addEventListener("voiceschanged", () => {
-      voices = globalThis.speechSynthesis.getVoices();
-      renderVoices();
-    });
     // "Try a word": the same offline engine as the AI sites, loaded on first use.
     let trySpeller = null;
     const loadTry = () =>

@@ -10,7 +10,7 @@ const { spawn, execSync } = require("child_process");
 
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-e2e-"));
 const EXT = path.resolve(__dirname, "..");
-execSync(`openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=claude.ai -addext "subjectAltName=DNS:claude.ai,DNS:chatgpt.com,DNS:gemini.google.com,DNS:chat.deepseek.com,DNS:raw.githubusercontent.com,DNS:api.dictionaryapi.dev,DNS:api.github.com" -keyout "${DIR}/key.pem" -out "${DIR}/cert.pem" -days 2`, { stdio: "ignore" });
+execSync(`openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=claude.ai -addext "subjectAltName=DNS:claude.ai,DNS:chatgpt.com,DNS:gemini.google.com,DNS:chat.deepseek.com,DNS:raw.githubusercontent.com,DNS:api.github.com" -keyout "${DIR}/key.pem" -out "${DIR}/cert.pem" -days 2`, { stdio: "ignore" });
 const BROWSER = process.env.BROWSER || [
   "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -27,7 +27,7 @@ const resets5 = new Date(Date.now() + 2 * 3600e3).toISOString();
 const resets7 = new Date(Date.now() + 3 * 864e5).toISOString();
 const grantEnds = new Date(Date.now() + 2.5 * 864e5).toISOString();
 let streamEndAt = 0, usageBumpedAt = 0, usageCalls = 0;
-let wordPack = null, packCalls = 0, dictCalls = 0, skillRawCalls = 0, githubCalls = 0;
+let skillRawCalls = 0, githubCalls = 0;
 const SKILL_FILES = {
   "/anthropics/skills/main/.claude-plugin/marketplace.json": { name: "anthropic-agent-skills", plugins: [{ name: "document-skills", skills: ["./skills/pdf"] }] },
   "/anthropics/skills/main/skills/pdf/SKILL.md": "---\nname: pdf\ndescription: Read, merge and split PDF files.\n---\n",
@@ -39,9 +39,6 @@ const SKILL_FILES = {
   "/ComposioHQ/awesome-claude-skills/master/README.md": "## Skills\n- [Widget Helper](https://github.com/e2e/widget-helper) - Community widget helper for chats\n",
   "/travisvn/awesome-claude-skills/main/README.md": "## Skills\n- [pdf](https://github.com/anthropics/skills/tree/main/skills/pdf) - Official PDF skill copy\n",
 };
-const packWord = (id, category = "workplace") => ({ id, word: id, pos: "noun", pronunciation: "test-word", meaning: "A word used only by the end-to-end test.",
-  synonyms: ["one", "two", "three"], antonyms: ["None common"], examples: { conversation: "We said it in class.", presentation: "We said it in the demo." },
-  task: "Use it once today.", category, level: 1 });
 
 const CLAUDE_CODE_PAGE = `<!doctype html><html><head><title>Claude Code - Claude</title></head>
 <body style="background:#1a1a1a;margin:0">
@@ -140,14 +137,8 @@ const server = https.createServer({ key: fs.readFileSync(path.join(DIR, "key.pem
     return res.end(JSON.stringify(u.pathname.includes("/commits/") ? { files: [] } : []));
   }
   if (host === "raw.githubusercontent.com") {
-    if (u.pathname === "/pabitra-hota/pulse-words/main/word-pack.json") packCalls++;
-    if (u.pathname === "/pabitra-hota/pulse-words/main/word-pack.json" && wordPack !== null) {
-      res.writeHead(200, { "content-type": "text/plain" });
-      return res.end(typeof wordPack === "string" ? wordPack : JSON.stringify(wordPack));
-    }
     res.writeHead(404); return res.end();
   }
-  if (host === "api.dictionaryapi.dev") { dictCalls++; res.writeHead(404); return res.end(JSON.stringify({ title: "No Definitions Found" })); }
   if (u.pathname === "/api/organizations") return json([{ uuid: ORG, name: "Test", capabilities: ["chat", "claude_pro"] }]);
   if (u.pathname === `/api/organizations/${ORG}/usage`) {
     usageCalls++;
@@ -214,7 +205,7 @@ async function until(fn, ms = 8000, every = 100) {
     "--headless=new", `--user-data-dir=${profile}`, "--remote-debugging-port=9333", "--window-size=1200,800",
     `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`,
     "--disable-features=DisableLoadExtensionCommandLineSwitch",
-    "--host-resolver-rules=MAP claude.ai:443 127.0.0.1:8443, MAP chatgpt.com:443 127.0.0.1:8443, MAP gemini.google.com:443 127.0.0.1:8443, MAP chat.deepseek.com:443 127.0.0.1:8443, MAP raw.githubusercontent.com:443 127.0.0.1:8443, MAP api.dictionaryapi.dev:443 127.0.0.1:8443, MAP api.github.com:443 127.0.0.1:8443", "--ignore-certificate-errors",
+    "--host-resolver-rules=MAP claude.ai:443 127.0.0.1:8443, MAP chatgpt.com:443 127.0.0.1:8443, MAP gemini.google.com:443 127.0.0.1:8443, MAP chat.deepseek.com:443 127.0.0.1:8443, MAP raw.githubusercontent.com:443 127.0.0.1:8443, MAP api.github.com:443 127.0.0.1:8443", "--ignore-certificate-errors",
     "--no-first-run", "--no-default-browser-check", `https://claude.ai/chat/${CONV}`,
   ], { stdio: "ignore" });
 
@@ -362,11 +353,6 @@ async function until(fn, ms = 8000, every = 100) {
     await PP.eval(`(() => { const i = document.getElementById('tryInput'); i.focus(); i.value = 'wrte sylabus colour tha pmompt'; i.dispatchEvent(new Event('input')); })()`);
     const tryOut = await until(async () => { const t = (await PP.eval(`document.getElementById('tryOut').innerText`)).replace(/\s+/g, " "); return /syllabus/.test(t) && t; }, 5000);
     check("popup 'Try a word' shows auto-correct results", /wrte → write/.test(tryOut || "") && /sylabus → syllabus/.test(tryOut || "") && /colour ✓/.test(tryOut || "") && /tha → the/.test(tryOut || "") && /pmompt → prompt/.test(tryOut || ""), tryOut);
-    const voiceOpts = await until(() => PP.eval(`(() => { const o = [...document.getElementById('s-wotdVoice').options].map((x) => x.text); return o.length > 1 && o; })()`), 5000);
-    check("voice picker lists natural English voices only", voiceOpts && voiceOpts[0].startsWith("Auto") && !voiceOpts.some((t) => /^(Albert|Bad News|Bubbles|Zarvox|Whisper|Eddy|Grandma)\b/.test(t)), (voiceOpts || []).slice(0, 6).join(", "));
-    const chosenVoice = voiceOpts?.[1] && await PP.eval(`(() => { const s = document.getElementById('s-wotdVoice'); s.value = s.options[1].value; s.dispatchEvent(new Event('change')); return s.value; })()`);
-    check("chosen voice is saved in settings", !!chosenVoice && (await until(async () => (await get("pulse:settings"))?.wotdVoice === chosenVoice, 3000)), chosenVoice);
-    await PP.eval(`(() => { const s = document.getElementById('s-wotdVoice'); s.value = ''; s.dispatchEvent(new Event('change')); })()`);
     await PP.eval(`document.getElementById('tryInput').scrollIntoView({block: 'center'})`);
     await shot(PP, "popup-settings.png", 368, 640);
     await PP.eval(`document.getElementById('current').hidden = false; document.getElementById('curTitle').textContent = 'Widget chat'; document.querySelector('[data-tab=chats]').click()`);
@@ -555,8 +541,6 @@ async function until(fn, ms = 8000, every = 100) {
       for (const type of ["mousePressed", "mouseReleased"]) await cdp.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
       return true;
     };
-    const cardBox = () => P.eval(`(() => { const r = document.getElementById('pulse-word-host')?.getBoundingClientRect(); const n = document.querySelector('nav[aria-label=Conversations]').getBoundingClientRect(); return r && { h: Math.round(r.height), w: Math.round(r.width), inside: r.left >= n.left && r.right <= n.right }; })()`);
-    const fitsCard = async () => { const id = await shadowNode("pulse-word-host", ".wd"); return id && onNode(id, `function () { const r = this.getBoundingClientRect(); return this.scrollWidth <= this.clientWidth && [...this.querySelectorAll('.wd-top, .wd-eye, .wd-say, .wd-x, .wd-word, .wd-pron, .wd-body, .wd-mean, .wd-ex, .wd-row, .wd-acts, .wd-btn')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 0.5 && b.right <= r.right + 0.5; }); }`); };
     const poke = () => S.eval(`chrome.storage.local.get('pulse:settings').then(r => chrome.storage.local.set({'pulse:settings': {...r['pulse:settings'], e2ePoke: Date.now()}}))`);
 
     await S.eval(`skillsFeed('test')`);
@@ -567,7 +551,7 @@ async function until(fn, ms = 8000, every = 100) {
     check("a skill that matches your chats is picked for you", fit && /widget/.test(fit.id) && fit.reasons.includes("widget"), JSON.stringify(fit && { id: fit.id, reasons: fit.reasons }));
     check("the community copy of an official skill is hidden", !feed?.items?.some((i) => i.id === "awesome:pdf"));
     check("GitHub API use stays small", githubCalls > 0 && githubCalls <= 12, `${githubCalls} API calls, ${skillRawCalls} raw file reads`);
-    check("skills card sits between the usage card and the word card", await until(() => P.eval(`!!document.querySelector('nav[aria-label=Conversations] > #pulse-sidebar-host + #pulse-skills-host + #pulse-word-host')`), 5000));
+    check("skills card sits under the usage card", await until(() => P.eval(`!!document.querySelector('nav[aria-label=Conversations] > #pulse-sidebar-host + #pulse-skills-host')`), 5000));
     const skillNames = async () => { const id = await shadowNode("pulse-skills-host", ".sk-list"); return id ? onNode(id, `function () { return [...this.querySelectorAll('.sk-name')].map((e) => e.textContent); }`) : null; };
     const shownSkills = await until(async () => { const n = await skillNames(); return n?.[0] === "e2e-fresh" && n; }, 5000);
     check("skills card lists the picks", !!shownSkills, JSON.stringify(await skillNames()));
@@ -602,77 +586,12 @@ async function until(fn, ms = 8000, every = 100) {
     SKT.close();
     await P.send("Page.bringToFront");
 
-    const wordToday = await until(async () => { const t = await get("pulse:wotd-today"); return t?.word && t; }, 6000);
-    check("word of the day picked and cached for today", !!wordToday?.word?.id && /^\d{4}-\d\d-\d\d$/.test(wordToday.date), JSON.stringify({ date: wordToday?.date, word: wordToday?.word?.id, theme: wordToday?.theme }));
-    check("word card moves up under the usage card when the skills card is closed", await until(() => P.eval(`!!document.querySelector('nav[aria-label=Conversations] > #pulse-sidebar-host + #pulse-word-host')`), 5000));
-    const darkBox = await until(cardBox, 4000);
-    await shot(P, "word-card-dark.png", 1100, 760);
-    check("word card is medium size in the dark theme (default view)", darkBox && darkBox.h >= 200 && darkBox.h <= 280 && darkBox.inside, JSON.stringify(darkBox));
-    check("word card text stays inside the card (dark)", await fitsCard());
-
-    await P.eval(`document.querySelector('nav[aria-label=Conversations]').style.width = '170px'`);
-    await poke();
-    await sleep(500);
-    const narrowBox = await cardBox();
-    await shot(P, "word-card-narrow.png", 1100, 760);
-    check("word card stays within 280px at the narrowest sidebar", narrowBox && narrowBox.h <= 280 && narrowBox.inside, JSON.stringify(narrowBox));
-    check("word card text stays inside the card (narrow)", await fitsCard());
-    await P.eval(`document.querySelector('nav[aria-label=Conversations]').style.width = '240px'`);
-
-    await P.eval(`document.body.style.background = '#f5f4ef'; document.querySelector('nav[aria-label=Conversations]').style.background = '#ecebe6'`);
-    await poke();
-    const isLight = await until(async () => { const id = await shadowNode("pulse-word-host", ".t.light"); return !!id; }, 4000);
-    const lightBox = await cardBox();
-    await shot(P, "word-card-light.png", 1100, 760);
-    check("word card follows the light theme and keeps its size", isLight && lightBox.h >= 200 && lightBox.h <= 280, JSON.stringify(lightBox));
-    check("word card text stays inside the card (light)", await fitsCard());
-    await P.eval(`document.body.style.background = '#262624'; document.querySelector('nav[aria-label=Conversations]').style.background = '#1f1e1d'`);
-    await poke();
-
-    await clickIn("pulse-word-host", "[data-act=more]");
-    await sleep(300);
-    const openBox = await cardBox();
-    const moreText = await onNode(await shadowNode("pulse-word-host", ".wd"), `function () { return this.innerText; }`);
-    await shot(P, "word-card-more.png", 1100, 760);
-    check("'More' shows synonyms, antonyms, the second example and the task without growing past 280px",
-      openBox.h <= 280 && /Synonyms/i.test(moreText) && /Antonyms/i.test(moreText) && /presentation or interview/i.test(moreText) && /Try it today/i.test(moreText), JSON.stringify(openBox));
-    await clickIn("pulse-word-host", "[data-act=more]");
-
-    await clickIn("pulse-word-host", "[data-act=known]");
-    const known = await until(async () => (await get("pulse:wotd-today"))?.status === "known", 3000);
-    const histKnown = (await get("pulse:wotd-history")).find((h) => h.date === wordToday.date);
-    check("'I know it' saves the status in today's history entry", known && histKnown?.status === "known", JSON.stringify(histKnown));
-    await clickIn("pulse-word-host", "[data-act=review]");
-    const review = await until(async () => (await get("pulse:wotd-today"))?.status === "review", 3000);
-    const histReview = (await get("pulse:wotd-history")).find((h) => h.date === wordToday.date);
-    check("'Review later' saves status and the date it was marked", review && histReview?.status === "review" && histReview.markedOn === wordToday.date, JSON.stringify(histReview));
-
-    await P.send("Runtime.enable");
-    await clickIn("pulse-word-host", "[data-act=say]");
-    await sleep(300);
-    check("speaker button works without breaking the card", !!(await shadowNode("pulse-word-host", ".wd-say")) && !!(await shadowNode("pulse-word-host", ".wd")));
-    const iso = P.events.filter((e) => e.method === "Runtime.executionContextCreated").map((e) => e.params.context).find((c) => c.auxData?.type === "isolated" && /Pulse/.test(c.name));
-    if (iso) await P.send("Runtime.evaluate", { contextId: iso.id, expression: `Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })` });
-    await poke();
-    await sleep(400);
-    check("without speech support the speaker hides quietly and the card still renders", !!iso && !(await shadowNode("pulse-word-host", ".wd-say")) && !!(await shadowNode("pulse-word-host", ".wd-word")));
-    await P.send("Runtime.disable");
-
+    await S.eval(`chrome.storage.local.set({ 'pulse:wotd-today': { word: {} }, 'pulse:wotd-history': [1] })`);
+    await S.eval(`dropWordData()`);
+    check("old word of the day data is deleted on update", !(await S.eval(`chrome.storage.local.get(null).then((all) => Object.keys(all).some((k) => k.startsWith('pulse:wotd')))`)));
+    check("no word card on the page", await P.eval(`!document.getElementById('pulse-word-host')`));
     await P.send("Page.reload");
-    await until(() => P.eval(`!!document.getElementById('pulse-word-host')`), 8000);
-    const afterReload = await S.eval(`refreshWordOfTheDay('test')`);
-    check("same word all day after a page reload", afterReload?.word?.id === wordToday.word.id && afterReload.date === wordToday.date, `${wordToday.word.id} -> ${afterReload?.word?.id}`);
-
-    const tomorrow = await S.eval(`(async () => {
-      const Real = Date;
-      globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + 864e5])); } static now() { return Real.now() + 864e5; } };
-      try { return await wordOfTheDay(); } finally { globalThis.Date = Real; }
-    })()`);
-    check("a new word appears when the date moves to tomorrow", tomorrow?.date && tomorrow.date !== wordToday.date && tomorrow.word.id !== wordToday.word.id, `${wordToday.date} ${wordToday.word.id} -> ${tomorrow?.date} ${tomorrow?.word?.id}`);
-    const cardShowsTomorrow = await until(async () => { const id = await shadowNode("pulse-word-host", ".wd-word b"); return id && (await onNode(id, `function () { return this.textContent; }`)) === tomorrow.word.word; }, 4000);
-    check("the open card refreshes to the new day's word", !!cardShowsTomorrow);
-    const backToday = await S.eval(`refreshWordOfTheDay('test')`);
-    check("back on today the original word returns from history", backToday?.word?.id === wordToday.word.id && backToday.status === "review");
+    check("the skills card comes back after a reload", await until(() => P.eval(`!!document.getElementById('pulse-skills-host')`), 10000));
 
     const caretOf = (sel) => P.eval(`getComputedStyle(document.querySelector(${JSON.stringify(sel)})).caretColor`);
     const DARK_BLUE = "rgb(91, 140, 255)", LIGHT_BLUE = "rgb(52, 97, 245)";
@@ -712,42 +631,6 @@ async function until(fn, ms = 8000, every = 100) {
     await P.eval(`document.getElementById('composer5').focus()`);
     check("caret is blue in a prompt box with unknown markup once it is focused", await until(async () => (await caretOf("#composer5")) === DARK_BLUE, 3000), await caretOf("#composer5"));
     await P.eval(`(() => { const d = document.getElementById('composer5').parentElement; d.innerHTML = '<div contenteditable="true" translate="no" class="tiptap ProseMirror" id="composer4" style="min-height:40px"></div>'; })()`);
-
-    const bankIds = await S.eval(`wordBank().then((b) => b.map((w) => w.id))`);
-    const lowHistory = bankIds.slice(0, bankIds.length - 20).map((id, i) => ({ date: new Date(Date.UTC(2025, 0, 1) + i * 864e5).toISOString().slice(0, 10), wordId: id, status: "new" }));
-    const keep = await get("pulse:wotd-history");
-    const fullHistory = [...lowHistory, ...keep];
-    const sameHistory = (a, b) => { const norm = (list) => JSON.stringify((list || []).map((h) => Object.fromEntries(Object.entries(h).sort()))); return norm(a) === norm(b); };
-    await S.eval(`chrome.storage.local.set({ 'pulse:wotd-history': ${JSON.stringify(fullHistory)}, 'pulse:wotd-sync': {}, 'pulse:wotd-imported': [] })`);
-    wordPack = { version: 2, words: [packWord("e2e-standup"), packWord("e2e-standup"), packWord("explain"), { id: "broken" }, packWord("e2e-retro", "soft-skills")] };
-    packCalls = dictCalls = 0;
-    const first = await S.eval(`syncWordBank('test')`);
-    const imported = await get("pulse:wotd-imported");
-    check("nearly empty bank: online import adds only the valid new pack words", first?.ran && imported?.map((w) => w.id).join() === "e2e-standup,e2e-retro" && packCalls === 1, JSON.stringify({ reason: first?.reason, imported: imported?.map((w) => w.id), packCalls }));
-    const second = await S.eval(`syncWordBank('test')`);
-    check("import runs at most once a day", second?.reason === "checked-today" && packCalls === 1, second?.reason);
-    check("import never touches the history", sameHistory(await get("pulse:wotd-history"), fullHistory));
-
-    wordPack = "{ not json";
-    await S.eval(`chrome.storage.local.set({ 'pulse:wotd-sync': { version: 2, waitingOnline: true, retryAt: Date.now() + 3600e3 } })`);
-    const before = packCalls;
-    await P.eval(`window.dispatchEvent(new Event('online'))`);
-    const afterOnline = await until(async () => packCalls > before && (await get("pulse:wotd-sync"))?.lastRunAt, 5000);
-    const syncState = await get("pulse:wotd-sync");
-    check("the 'online' event retries the import right away", !!afterOnline, JSON.stringify(syncState));
-    check("a broken pack adds nothing and leaves the card and history alone", (await get("pulse:wotd-imported")).length === 2 && sameHistory(await get("pulse:wotd-history"), fullHistory) && !!(await shadowNode("pulse-word-host", ".wd-word")), `dictionary lookups: ${dictCalls}`);
-    const wordX = await (async () => { const id = await shadowNode("pulse-word-host", ".wd"); return id && onNode(id, `function () { const r = this.getBoundingClientRect(), x = this.querySelector('.wd-x').getBoundingClientRect(); return { top: Math.round(x.top - r.top), right: Math.round(r.right - x.right) }; }`); })();
-    check("word card has a close button in its top-right corner", wordX && wordX.top <= 16 && wordX.right <= 16, JSON.stringify(wordX));
-    await P.send("Page.bringToFront");
-    await clickIn("pulse-word-host", "[data-act=close]");
-    check("the close button hides the word card", await until(() => P.eval(`!document.getElementById('pulse-word-host')`), 3000));
-    await P.eval(`(() => { history.pushState({}, '', '/new'); document.body.appendChild(document.createElement('div')); })()`);
-    await poke();
-    await sleep(900);
-    check("the word card stays closed until the page is reloaded", await P.eval(`!document.getElementById('pulse-word-host')`));
-    await P.send("Page.reload");
-    check("after a reload the word card and the skills card come back", await until(() => P.eval(`!!document.getElementById('pulse-word-host') && !!document.getElementById('pulse-skills-host')`), 10000));
-    await S.eval(`chrome.storage.local.set({ 'pulse:wotd-history': ${JSON.stringify(keep)} })`);
 
     console.log(`\nusage endpoint calls: ${usageCalls} · screenshots in ${DIR}`);
     S.close(); P.close(); PP.close();

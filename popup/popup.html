@@ -95,9 +95,6 @@
         <div class="set"><span><b>Meter style</b><small>Above the message box, or a floating pill</small></span>
           <span class="seg small" id="s-meterStyle"><button data-v="docked">Docked</button><button data-v="floating">Floating</button></span></div>
         <label class="set"><span><b>Sidebar card</b><small>Usage in the conversation list</small></span><input type="checkbox" id="s-sidebar" class="switch" /></label>
-        <label class="set"><span><b>Word of the day</b><small>One new English word a day in the conversation list, for talks, interviews and team chats</small></span><input type="checkbox" id="s-wotd" class="switch" /></label>
-        <div class="set voice"><span><b>Pronunciation voice</b><small id="voiceInfo">Uses voices installed on this computer, so it works offline</small></span>
-          <span class="btn-row"><select id="s-wotdVoice" aria-label="Pronunciation voice"><option value="">Auto (best voice)</option></select><button class="ghost" id="testVoice">Test</button></span></div>
         <label class="set"><span><b>Claude skills for you</b><small>Finds new and useful Claude skills you don't have yet, on claude.ai and the other AI sites. Uses your chat titles on this computer only</small></span><input type="checkbox" id="s-skills" class="switch" /></label>
         <div class="set"><span><b>Skill choices</b><small>Skills you marked "I have it" or "Not for me"</small></span><button class="ghost" id="resetSkills">Reset</button></div>
         <label class="set"><span><b>Continue button on other AIs</b><small>On ChatGPT, Gemini, Grok, DeepSeek and Qwen; also offers to move a chat when you hit a limit there</small></span><input type="checkbox" id="s-hop" class="switch" /></label>
@@ -126,7 +123,6 @@
   <script src="../lib/forecast.js"></script>
   <script src="../lib/history.js"></script>
   <script src="../lib/spell.js"></script>
-  <script src="../lib/voice.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

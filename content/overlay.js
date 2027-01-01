@@ -212,7 +212,7 @@
   /** True while claude.ai shows a modal (settings, share, rename, …). Our own host is excluded. */
   function pageDialogOpen() {
     for (const el of document.querySelectorAll('[role="dialog"], [role="alertdialog"], [aria-modal="true"]')) {
-      if (el.closest("#pulse-overlay-host, #pulse-sidebar-host, #pulse-word-host")) continue;
+      if (el.closest("#pulse-overlay-host, #pulse-sidebar-host")) continue;
       if (el.getAttribute("aria-modal") === "true" || el.closest("[data-state='open']") || el.offsetParent !== null) {
         const r = el.getBoundingClientRect();
         if (r.width > 200 && r.height > 150) return true; // ignore tooltips / small popovers
@@ -724,137 +724,7 @@
     };
   }
 
-  const WORD_CSS = BASE_CSS + `
-  .wd { margin: 0 8px 8px; padding: 10px 11px 9px; border-radius: 11px; background: var(--bg2); border: 1px solid var(--line);
-        display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow: hidden; }
-  .wd-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 22px; }
-  .wd-eye { min-width: 0; font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wd-cat::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; margin: 0 5px; vertical-align: middle; }
-  .wd-say { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; color: var(--muted); }
-  .wd-say:hover { background: var(--bg3); color: var(--text); }
-  .wd-say.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
-  .wd-say svg { width: 14px; height: 14px; }
-  .wd-tools { flex: none; display: flex; align-items: center; gap: 2px; margin-right: -4px; }
-  .wd-x { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: var(--muted); }
-  .wd-x:hover { background: var(--bg3); color: var(--text); }
-  .wd-x svg { width: 12px; height: 12px; }
-  .wd-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; min-width: 0; }
-  .wd-word b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
-  .wd-pos { font-size: 10.5px; color: var(--muted); font-style: italic; }
-  .wd-pron { margin-top: 1px; font-size: 10.5px; color: var(--muted); overflow-wrap: anywhere; }
-  .wd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .wd-mean { margin: 0; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
-  .wd-ex { margin: 6px 0 0; font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
-  .wd-lbl { display: block; margin-bottom: 1px; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-  .wd-toggle { margin-top: 5px; font-size: 11px; font-weight: 600; color: var(--accent); }
-  .wd-more { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
-  .wd-more > * + * { margin-top: 6px; }
-  .wd-row { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
-  .wd-acts { display: flex; gap: 6px; }
-  .wd-btn { flex: 1; min-width: 0; padding: 5px 6px; border-radius: 8px; background: var(--bg3); text-align: center; font-size: 11px; font-weight: 600;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wd-btn:hover { color: var(--accent); }
-  .wd-btn.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
-  `;
-
   const CLOSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  const SPEAKER_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-
-  const canSpeak = () => !!root.PulseVoice?.canSpeak();
-
-  function wordHtml(today, open) {
-    const w = today.word;
-    const theme = today.repeat ? "Review" : root.PulseWords?.CATEGORY_NAMES[w.category] || "";
-    const example = (label, text) => `<p class="wd-ex"><span class="wd-lbl">${label}</span>${esc(text)}</p>`;
-    const row = (label, text) => `<div class="wd-row"><span class="wd-lbl">${label}</span>${esc(text)}</div>`;
-    const btn = (act, label) => `<button class="wd-btn${today.status === act ? " on" : ""}" data-act="${act}" aria-pressed="${today.status === act}">${label}</button>`;
-    return `<section class="wd" aria-label="Word of the day">
-      <div class="wd-top"><span class="wd-eye">Word of the day${theme ? `<span class="wd-cat">${esc(theme)}</span>` : ""}</span><span class="wd-tools">${canSpeak() ? `<button class="wd-say" data-act="say" title="Hear it (click again for slow)" aria-label="Say ${esc(w.word)} aloud">${SPEAKER_SVG}</button>` : ""}<button class="wd-x" data-act="close" title="Close until you reload the page" aria-label="Close">${CLOSE_SVG}</button></span></div>
-      <div><div class="wd-word"><b>${esc(w.word)}</b><span class="wd-pos">${esc(w.pos)}</span></div><div class="wd-pron">${esc(w.pronunciation)}</div></div>
-      <div class="wd-body">
-        <p class="wd-mean">${esc(w.meaning)}</p>
-        ${example("In conversation", w.examples.conversation)}
-        <button class="wd-toggle" data-act="more" aria-expanded="${open}">${open ? "Less" : "More"}</button>
-        ${open ? `<div class="wd-more">${row("Synonyms", w.synonyms.join(", "))}${row("Antonyms", w.antonyms.join(", "))}${example("In a presentation or interview", w.examples.presentation)}${row("Try it today", w.task)}</div>` : ""}
-      </div>
-      <div class="wd-acts">${btn("known", "I know it")}${btn("review", "Review later")}</div>
-    </section>`;
-  }
-
-  function createWordCard(handlers) {
-    const host = document.createElement("div");
-    host.id = "pulse-word-host";
-    const shadow = host.attachShadow({ mode: "closed" });
-    shadow.innerHTML = `<style>${WORD_CSS}</style><div class="t"></div>`;
-    const box = shadow.querySelector(".t");
-    let view = null;
-    let open = false;
-    let shownId = null;
-    let lastHtml = "";
-    let spokeAt = 0;
-    let closed = false;
-
-    async function say() {
-      const slow = Date.now() - spokeAt < 4000;
-      const btn = () => box.querySelector(".wd-say");
-      btn()?.classList.add("on");
-      await root.PulseVoice.speak(view.today.word.word, { voice: view.settings.wotdVoice, slow });
-      btn()?.classList.remove("on");
-      spokeAt = slow ? 0 : Date.now();
-    }
-
-    box.addEventListener("click", (e) => {
-      const act = e.target.closest?.("[data-act]")?.dataset.act;
-      if (!act || !view?.today?.word) return;
-      if (act === "close") {
-        closed = true;
-        globalThis.speechSynthesis?.cancel();
-        return host.remove();
-      }
-      if (act === "say") return say();
-      if (act === "more") {
-        open = !open;
-        return draw();
-      }
-      handlers.onMark?.(act);
-    });
-
-    function draw() {
-      const today = view?.today;
-      if (closed || !view || view.hidden || view.settings.wotd === false || !today?.word) return host.remove();
-      const nav = findSidebar();
-      if (!nav || nav.getBoundingClientRect().width < 150) return host.remove();
-      const above = nav.querySelector(":scope > #pulse-skills-host") || nav.querySelector(":scope > #pulse-sidebar-host");
-      if (above) {
-        if (host.previousElementSibling !== above) above.after(host);
-      } else if (host.parentElement !== nav) nav.insertBefore(host, nav.firstChild);
-      box.classList.toggle("light", pageIsLight());
-      if (today.word.id !== shownId) {
-        shownId = today.word.id;
-        open = false;
-      }
-      const html = wordHtml(today, open);
-      if (html !== lastHtml) {
-        lastHtml = html;
-        box.innerHTML = html;
-      }
-    }
-
-    const iv = setInterval(() => document.visibilityState === "visible" && draw(), 15000);
-    return {
-      render(v) {
-        view = v;
-        draw();
-      },
-      remount: () => draw(),
-      destroy() {
-        clearInterval(iv);
-        host.remove();
-      },
-    };
-  }
-
   const SKILLS_CSS = BASE_CSS + `
   .sk { margin: 0 8px 8px; padding: 10px 11px 9px; border-radius: 11px; background: var(--bg2); border: 1px solid var(--line);
         display: flex; flex-direction: column; gap: 7px; max-height: 280px; overflow: hidden; }
@@ -978,5 +848,5 @@
     };
   }
 
-  root.PulseOverlay = { create, createSidebarCard, createWordCard, createSkillsCard, heavyInfo, pageIsLight, ACCENT };
+  root.PulseOverlay = { create, createSidebarCard, createSkillsCard, heavyInfo, pageIsLight, ACCENT };
 })(globalThis);
