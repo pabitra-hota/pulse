@@ -5,7 +5,9 @@
   </picture></a>
 </p>
 
-Pulse is a free browser extension for people who use Claude. It shows how much of your limit is left while you chat. When Claude says you're out of messages, it carries the chat to another AI so you can finish the work.
+# Pulse: Claude usage tracker for Chrome and Brave
+
+Pulse is a free, open source browser extension that shows your Claude usage limits live on claude.ai: the 5-hour session, the weekly limit and when each one resets. When Claude says you're out of messages, it moves the chat to ChatGPT, Gemini, Grok, DeepSeek or Qwen so you can finish the work.
 
 ![A usage bar above the message box shows 64%, when it resets, and about 12 replies left](assets/screen-meter.png)
 
@@ -115,6 +117,24 @@ Auto-correct, skills and notifications each have a switch in Settings.
 | `Alt+Shift+F` | Continue in another AI |
 
 On a Mac, Alt is the Option key.
+
+## Common questions
+
+### How do I check how much Claude usage I have left?
+
+Claude shows it under Settings, Usage. Pulse puts the same numbers above the message box, updates them after every reply, and estimates how many replies are left.
+
+### When does my Claude limit reset?
+
+The 5-hour session and the weekly limit reset at different times. Pulse shows the date, the time and a countdown for both.
+
+### Can I continue a Claude chat in ChatGPT or Gemini?
+
+Yes. Click Fork and pick an AI. Pulse writes a summary of the chat into the new message box, and you press send. It works in the other direction too, from ChatGPT, Gemini, Grok, DeepSeek or Qwen back to Claude.
+
+### Does Pulse give me more Claude messages?
+
+No. It can't raise or bypass any limit. It shows the limit early and helps you carry on somewhere else.
 
 ## Privacy
 
