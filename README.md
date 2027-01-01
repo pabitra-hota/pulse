@@ -17,7 +17,9 @@ You don't need to know any coding. It takes about two minutes and works on Windo
 
 ### Step 1. Download Pulse
 
-<a href="https://github.com/pabitra-hota/pulse/raw/main/download/pulse.zip"><img src="assets/download.svg" alt="Download pulse.zip" height="52"></a>
+<a href="https://github.com/pabitra-hota/pulse/releases/latest/download/pulse.zip"><img src="assets/download.svg" alt="Download pulse.zip" height="52"></a>
+
+Older versions and release notes are on the [Releases page](https://github.com/pabitra-hota/pulse/releases).
 
 ### Step 2. Unzip it
 
@@ -140,7 +142,7 @@ node tests/e2e.js
 sh tools/pack.sh
 ```
 
-`e2e.js` needs Brave or Chromium. `pack.sh` rebuilds `download/pulse.zip`; run it after you change the code.
+`e2e.js` needs Brave or Chromium. `pack.sh` rebuilds `download/pulse.zip`; run it after you change the code, then attach the new zip to a release. Keep the name `pulse.zip` so the download button finds it.
 
 Found a bug? [Open an issue](https://github.com/pabitra-hota/pulse/issues) and paste the report from Settings, Diagnostics, Copy. It has no chat content in it.
 
