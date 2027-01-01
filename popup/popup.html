@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>Pulse</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2.5 12.5h4l2.2-5.5 4.4 11 2.6-5.5h5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <span class="name">Pulse</span>
+        <span class="org" id="org"></span>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="updated" id="updated"></span>
+      <button class="icon-btn" id="refreshBtn" title="Refresh now" aria-label="Refresh now">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="now" aria-selected="true">Now</button>
+    <button role="tab" class="tab" data-tab="trends" aria-selected="false">Trends</button>
+    <button role="tab" class="tab" data-tab="chats" aria-selected="false">Chats</button>
+    <button role="tab" class="tab" data-tab="settings" aria-selected="false">Settings</button>
+    <span class="tab-ink" aria-hidden="true"></span>
+  </nav>
+
+  <main>
+    <!-- NOW -->
+    <section class="pane active" id="pane-now" role="tabpanel">
+      <div class="notice" id="notice" hidden></div>
+      <div id="hero"></div>
+      <div id="insight"></div>
+      <div class="limits" id="windows"></div>
+      <div id="extra"></div>
+      <div class="group about">
+        <div class="set"><span><b>Pulse <span id="aboutVer"></span></b><small>Developed by <a href="https://github.com/pabitra-hota" target="_blank" rel="noopener">Pabitra</a></small></span>
+          <a class="gh" href="https://github.com/pabitra-hota" target="_blank" rel="noopener" title="Pabitra on GitHub" aria-label="Pabitra on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-tx">github.com/pabitra-hota</span></a></div>
+      </div>
+    </section>
+
+    <!-- TRENDS -->
+    <section class="pane" id="pane-trends" role="tabpanel">
+      <div class="seg" id="range">
+        <button data-range="24h" class="on">24 hours</button>
+        <button data-range="7d">7 days</button>
+        <button data-range="30d">30 days</button>
+      </div>
+      <div class="chart-wrap">
+        <svg id="chart" viewBox="0 0 340 170" role="img" aria-label="Usage history chart"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="stats" id="stats"></div>
+      <h3>When you use Claude</h3>
+      <div id="heat"></div>
+      <h3>Average cost per reply, by model</h3>
+      <div id="models"></div>
+    </section>
+
+    <!-- CHATS -->
+    <section class="pane" id="pane-chats" role="tabpanel">
+      <div class="current" id="current" hidden>
+        <div class="cur-title"><span class="hint" id="curFrom">Open in this tab</span><b id="curTitle"></b></div>
+        <div class="cur-acts">
+          <button class="ghost" id="curExport">Export .md</button>
+          <span class="fork-lbl">Continue in</span>
+          <button class="dest" data-dest="claude" title="New Claude chat" aria-label="Fork to a new Claude chat" style="--c:#c96f4a">C</button>
+          <button class="dest" data-dest="chatgpt" title="ChatGPT" aria-label="Fork to ChatGPT" style="--c:#10a37f">G</button>
+          <button class="dest" data-dest="gemini" title="Gemini" aria-label="Fork to Gemini" style="--c:#4f7df3">✦</button>
+          <button class="dest" data-dest="grok" title="Grok" aria-label="Fork to Grok" style="--c:#2b2f3a">X</button>
+          <button class="dest" data-dest="deepseek" title="DeepSeek" aria-label="Fork to DeepSeek" style="--c:#4d6bfe">D</button>
+          <button class="dest" data-dest="qwen" title="Qwen" aria-label="Fork to Qwen" style="--c:#615ced">Q</button>
+        </div>
+        <div class="cur-msg" id="curMsg"></div>
+      </div>
+      <h3>Most expensive chats <span class="hint">share of your 5-hour session</span></h3>
+      <ol class="list" id="costList"></ol>
+      <h3>Library <span class="hint">exports and forks, kept in this browser</span></h3>
+      <ol class="list" id="libList"></ol>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="pane" id="pane-settings" role="tabpanel">
+      <div class="group">
+        <label class="set"><span><b>On-page meter</b><small>Live usage on claude.ai (Alt+Shift+O)</small></span><input type="checkbox" id="s-overlay" class="switch" /></label>
+        <div class="set"><span><b>Meter style</b><small>Above the message box, or a floating pill</small></span>
+          <span class="seg small" id="s-meterStyle"><button data-v="docked">Docked</button><button data-v="floating">Floating</button></span></div>
+        <label class="set"><span><b>Sidebar card</b><small>Usage in the conversation list</small></span><input type="checkbox" id="s-sidebar" class="switch" /></label>
+        <label class="set"><span><b>Word of the day</b><small>One new English word a day in the conversation list, for talks, interviews and team chats</small></span><input type="checkbox" id="s-wotd" class="switch" /></label>
+        <div class="set voice"><span><b>Pronunciation voice</b><small id="voiceInfo">Uses voices installed on this computer, so it works offline</small></span>
+          <span class="btn-row"><select id="s-wotdVoice" aria-label="Pronunciation voice"><option value="">Auto (best voice)</option></select><button class="ghost" id="testVoice">Test</button></span></div>
+        <label class="set"><span><b>Claude skills for you</b><small>Finds new and useful Claude skills you don't have yet, on claude.ai and the other AI sites. Uses your chat titles on this computer only</small></span><input type="checkbox" id="s-skills" class="switch" /></label>
+        <div class="set"><span><b>Skill choices</b><small>Skills you marked "I have it" or "Not for me"</small></span><button class="ghost" id="resetSkills">Reset</button></div>
+        <label class="set"><span><b>Continue button on other AIs</b><small>On ChatGPT, Gemini, Grok, DeepSeek and Qwen; also offers to move a chat when you hit a limit there</small></span><input type="checkbox" id="s-hop" class="switch" /></label>
+        <label class="set"><span><b>Auto-correct while typing</b><small>Offline, Safari-style: fixes typos, missed spaces and repeated words, and knows coding and research terms. Press ⌫ right after a fix to undo it<span id="acStats"></span></small></span><input type="checkbox" id="s-autocorrect" class="switch" /></label>
+        <div class="set trycorrect"><span><b>Try a word</b><small id="tryOut">Type a word or sentence to see what auto-correct does</small></span><input type="text" id="tryInput" placeholder="e.g. wrte sylabus" spellcheck="false" autocomplete="off" /></div>
+        <div class="set"><span><b>Words you kept</b><small>Words you undid are never corrected again</small></span><button class="ghost" id="forgetWords">Forget</button></div>
+        <div class="set"><span><b>Pill position</b><small>Drag the floating pill to move it</small></span><button class="ghost" id="resetPos">Reset</button></div>
+      </div>
+      <div class="group">
+        <label class="set"><span><b>Notifications</b><small>When a limit crosses a threshold</small></span><input type="checkbox" id="s-notify" class="switch" /></label>
+        <label class="set"><span><b>Reset ping</b><small>When a heavily used limit resets</small></span><input type="checkbox" id="s-resetPing" class="switch" /></label>
+        <div class="set"><span><b>Warn at</b><small>Turns amber, first notification</small></span><span class="numfield"><input type="number" id="s-warnAt" min="1" max="100" />%</span></div>
+        <div class="set"><span><b>Danger at</b><small>Turns red, second notification</small></span><span class="numfield"><input type="number" id="s-dangerAt" min="1" max="100" />%</span></div>
+      </div>
+      <div class="group">
+        <div class="set"><span><b>Your data</b><small>History, costs and settings stay in this browser</small></span>
+          <span class="btn-row"><button class="ghost" id="exportData">Export</button><button class="ghost danger" id="clearData">Clear</button></span></div>
+        <div class="set"><span><b>Diagnostics</b><small>Technical log for bug reports, without chat content</small></span><button class="ghost" id="copyDiag">Copy</button></div>
+      </div>
+      <p class="foot">Alt+Shift+U opens Pulse. Alt+Shift+E exports the open chat, Alt+Shift+F continues it in another AI (works on all six sites).</p>
+    </section>
+  </main>
+
+  <script src="../lib/usage.js"></script>
+  <script src="../lib/format.js"></script>
+  <script src="../lib/forecast.js"></script>
+  <script src="../lib/history.js"></script>
+  <script src="../lib/spell.js"></script>
+  <script src="../lib/voice.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

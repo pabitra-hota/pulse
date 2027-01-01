@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Pulse or its code, please credit it with this entry."
+title: "Pulse"
+type: software
+version: 1.7.0
+authors:
+  - family-names: "Hota"
+    given-names: "Pabitra Ranjan"
+repository-code: "https://github.com/pabitra-hota/pulse"
+license: Apache-2.0

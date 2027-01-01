@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome to Pulse</title>
+  <link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../icons/icon128.png" alt="" width="64" height="64" />
+      <h1>Pulse is ready</h1>
+      <p class="lede">Live claude.ai usage that updates the moment a reply finishes, plus forecasts, per-chat costs and one-click forks.</p>
+    </header>
+
+    <ol class="steps">
+      <li>
+        <span class="n">1</span>
+        <div>
+          <h2>Pin Pulse to your toolbar</h2>
+          <p>Click the <b>puzzle-piece</b> icon next to the address bar, then the <b>pin</b> next to Pulse. The badge shows your 5-hour usage at a glance.</p>
+          <div class="mock" aria-hidden="true">
+            <span class="addr"></span><span class="puzzle">🧩</span><span class="badge">43</span>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <div>
+          <h2>Open claude.ai</h2>
+          <p>A slim meter docks above the message box: session %, reset countdown, weekly %, the current model and what each reply cost. Click it for forecasts and details.</p>
+          <div class="bar-demo" aria-hidden="true">
+            <span class="m"><i></i></span><b>43%</b><span>resets in 2h 14m</span><span class="sep"></span><span>wk <b>21%</b></span><span class="chip">Opus 4.5</span><span class="flash">+2%</span>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <div>
+          <h2>Fork long chats and save money</h2>
+          <p>When a chat gets heavy, <b>✂ Fork</b> carries its goal, latest state, artifacts and recent turns into a fresh chat (Claude, ChatGPT, Gemini or Grok). Long chats come with the full transcript attached. Highlight text first to fork only that part.</p>
+        </div>
+      </li>
+    </ol>
+
+    <section class="keys">
+      <div><kbd>Alt</kbd><kbd>Shift</kbd><kbd>U</kbd> open Pulse</div>
+      <div><kbd>Alt</kbd><kbd>Shift</kbd><kbd>O</kbd> show/hide meter</div>
+      <div><kbd>Alt</kbd><kbd>Shift</kbd><kbd>E</kbd> export chat</div>
+      <div><kbd>Alt</kbd><kbd>Shift</kbd><kbd>F</kbd> fork chat</div>
+    </section>
+
+    <div class="cta">
+      <button id="open">Open claude.ai →</button>
+      <p class="fine">Pulse has no servers and no analytics. Your data stays in this browser.</p>
+      <p class="fine dev">Developed by <a href="https://github.com/pabitra-hota" target="_blank" rel="noopener">Pabitra</a> · <a href="https://github.com/pabitra-hota" target="_blank" rel="noopener">github.com/pabitra-hota</a></p>
+    </div>
+  </main>
+  <script src="../lib/format.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

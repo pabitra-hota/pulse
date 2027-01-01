@@ -1,0 +1,94 @@
+# Domain vocabulary for Pulse auto-correct: words people type in AI prompts that a general
+# English frequency list may miss or rank too low. Lowercase, one or more per line, # = comment.
+# These are never "corrected", and typos of them are fixed toward them.
+
+# ── programming languages & runtimes ──
+python javascript typescript java kotlin swift golang rust ruby php perl scala haskell elixir erlang clojure
+lua dart julia matlab fortran cobol assembly bash zsh powershell sql nosql graphql html css scss sass less
+jsx tsx json yaml toml xml csv tsv markdown latex regex regexes webassembly wasm solidity verilog vhdl
+nodejs deno bun jvm llvm gcc clang cpython pypy dotnet csharp fsharp objc
+
+# ── frameworks, libraries, tools ──
+react reactjs nextjs vue vuejs nuxt angular svelte sveltekit solidjs astro remix gatsby jquery redux zustand
+tailwind tailwindcss bootstrap webpack vite rollup esbuild babel eslint prettier jest vitest mocha cypress
+playwright puppeteer selenium storybook django flask fastapi pydantic sqlalchemy celery uvicorn gunicorn
+express nestjs koa hapi rails laravel symfony spring springboot hibernate gradle maven npm npx pnpm yarn
+pip pipenv poetry conda virtualenv venv cargo rustup rustc composer homebrew apt yum dnf pacman
+numpy pandas scipy matplotlib seaborn plotly sklearn scikit pytorch tensorflow keras jax huggingface
+transformers tokenizers langchain llamaindex openai anthropic ollama vllm onnx cuda cudnn opencv pillow
+spark pyspark hadoop kafka airflow dbt snowflake databricks bigquery redshift postgres postgresql mysql
+mariadb sqlite mongodb mongoose redis memcached elasticsearch opensearch cassandra dynamodb firestore
+supabase firebase prisma drizzle typeorm sequelize knex graphql apollo trpc grpc protobuf websocket
+websockets socketio nginx apache caddy traefik docker dockerfile podman kubernetes kubectl helm minikube
+terraform ansible pulumi vagrant jenkins circleci github gitlab bitbucket git gitignore githooks
+aws azure gcp heroku vercel netlify cloudflare digitalocean linode lambda ec2 s3 cloudfront cloudwatch
+vscode vim neovim emacs intellij pycharm webstorm xcode jupyter notebook colab figma notion slack jira
+linux ubuntu debian fedora centos alpine macos ios android windows wsl unix posix
+
+# ── programming concepts & identifiers ──
+todo todos fixme readme changelog goto navbar gmail
+async await sync promise promises callback callbacks closure closures coroutine coroutines goroutine
+goroutines mutex mutexes semaphore deadlock threadpool multithreading multiprocessing concurrency
+parallelism runtime runtimes compiler compilers interpreter transpiler transpile bytecode linker
+boolean booleans enum enums struct structs tuple tuples dict dicts hashmap hashmaps hashset arraylist
+linkedlist bitmask bitwise nullable nullish undefined null nil int ints uint float floats double
+str string strings char chars varchar bool bytes bytearray vector vectors iterator iterators iterable
+iterables generator generators decorator decorators middleware middlewares namespace namespaces
+singleton singletons polymorphism inheritance encapsulation abstraction mixin mixins interface interfaces
+subclass subclasses superclass constructor constructors destructor getter getters setter setters
+init kwargs args argv argc stdin stdout stderr printf println sprintf console localhost
+param params config configs env envs dotenv refactor refactoring refactored linter linting lint
+debug debugger debugging breakpoint breakpoints stacktrace traceback segfault overflow underflow
+api apis endpoint endpoints backend frontend fullstack devops devsecops mlops cicd webhook webhooks
+microservice microservices monolith serverless containerize containerized orchestration
+deserialize deserialization serialize serialization serializer parse parser parsing tokenize
+tokenizer tokenization lexer lexing regex unicode utf ascii base64 hash hashing checksum sha md5
+encrypt encryption decrypt decryption oauth jwt cors csrf xss sso saml ldap tls ssl https http
+url urls uri uuid guid cron crontab daemon systemd sudo chmod chown grep sed awk curl wget ssh scp
+rsync tmux stdin dataset datasets dataframe dataframes schema schemas migration migrations upsert
+crud orm rest restful rpc idempotent idempotency pagination paginate cache caching cached
+memoize memoization throttle throttling debounce debouncing latency throughput bandwidth
+frontend ui ux css dom vdom hydration ssr ssg csr spa pwa responsive viewport flexbox grid
+codebase codebases monorepo repo repos fork forks pull rebase rebasing cherrypick merge merges
+commit commits changelog semver dependency dependencies devdependencies lockfile changelog
+unittest pytest testcase testcases mock mocks mocking stub stubs fixture fixtures snapshot
+autocomplete autocompletion syntax semantics lambda lambdas recursion recursive memoized
+algorithm algorithms bigo runtime quicksort mergesort heapsort bfs dfs dijkstra trie tries
+heap heaps bst avl hashtable
+
+# ── AI, ML & data ──
+llm llms gpt chatgpt claude gemini grok deepseek qwen mistral llama mixtral copilot
+prompt prompts prompting multimodal embeddings embedding finetune finetuning finetuned pretrained
+pretraining inference rag retrieval chatbot chatbots agentic agent agents chain chains
+tokens token hallucination hallucinations hallucinate overfitting underfitting regularization
+backpropagation gradient gradients optimizer optimizers sgd adam relu softmax sigmoid tanh
+convolutional cnn rnn lstm gru transformer attention encoder decoder autoencoder gan gans vae
+diffusion classifier classifiers regression clustering kmeans dbscan pca tsne umap xgboost lightgbm
+catboost hyperparameter hyperparameters epoch epochs batch batches dropout normalization
+quantization quantized distillation lora qlora rlhf dpo eval evals benchmark benchmarks
+accuracy precision recall auc roc logits logit perplexity bleu rouge crossentropy
+
+# ── research & academia ──
+hypothesis hypotheses methodology methodologies literature abstract citation citations bibliography
+peer reviewed preprint preprints arxiv pubmed doi journal journals manuscript dissertation thesis
+qualitative quantitative empirical theoretical longitudinal cross sectional cohort randomized
+placebo blinded rct metaanalysis meta systematic review statistically significance significant
+correlation causation covariance variance deviation regression anova ttest chisquare pvalue
+confidence interval intervals median mean mode quartile quartiles percentile outlier outliers
+heteroscedasticity multicollinearity endogeneity confounding confounder confounders bias biases
+sample sampling stratified bootstrap bootstrapping bayesian frequentist posterior prior likelihood
+estimator estimators inference inferential descriptive replication reproducibility
+ethnography phenomenology epistemology ontology paradigm framework frameworks taxonomy
+survey surveys questionnaire interview interviews respondents participants demographic demographics
+findings implications limitations recommendations appendix appendices
+
+# ── science, health, business, writing ──
+genome genomics proteomics transcriptomics crispr rna dna mrna protein proteins enzyme enzymes
+pathogen pathogens antibody antibodies antigen vaccine vaccines epidemiology pharmacology
+pharmacokinetics pharmacodynamics diagnosis diagnoses prognosis symptom symptoms clinical
+neuroscience neuron neurons cognitive psychology psychiatry physiology anatomy biochemistry
+thermodynamics quantum relativity electromagnetism photon photons entropy kinetic
+revenue ebitda roi kpi kpis okr okrs saas b2b b2c startup startups stakeholder stakeholders
+fintech cryptocurrency blockchain bitcoin ethereum ecommerce marketplace monetization
+onboarding roadmap roadmaps milestone milestones deliverable deliverables workflow workflows
+proofread proofreading paraphrase summarize summarise summarization outline bulleted

@@ -1,0 +1,174 @@
+{
+  "manifest_version": 3,
+  "name": "Pulse — Claude Usage Meter",
+  "short_name": "Pulse",
+  "version": "1.7.0",
+  "description": "Real-time claude.ai usage, forecasts and history, carry any chat to Claude, ChatGPT, Gemini, Grok, DeepSeek or Qwen, and offline Safari-style auto-correct while you type prompts.",
+  "author": "Pabitra Ranjan Hota",
+  "homepage_url": "https://github.com/pabitra-hota/pulse",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "tabs",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://gemini.google.com/*",
+    "https://grok.com/*",
+    "https://chat.deepseek.com/*",
+    "https://chat.qwen.ai/*",
+    "https://raw.githubusercontent.com/*",
+    "https://api.dictionaryapi.dev/*",
+    "https://api.github.com/*"
+  ],
+  "background": {
+    "service_worker": "background/sw.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Pulse — Claude usage",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "content/net-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "lib/usage.js",
+        "lib/format.js",
+        "lib/forecast.js",
+        "lib/api.js",
+        "lib/transcript.js",
+        "lib/composer.js",
+        "lib/wotd.js",
+        "lib/voice.js",
+        "lib/skills.js",
+        "content/overlay.js",
+        "content/caret.js",
+        "content/bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*"
+      ],
+      "js": [
+        "lib/transcript.js",
+        "lib/readers.js",
+        "lib/composer.js",
+        "content/hop.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*"
+      ],
+      "js": [
+        "lib/skills.js",
+        "content/skills-toast.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*"
+      ],
+      "js": [
+        "lib/spell.js",
+        "content/autocorrect.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+U"
+      },
+      "description": "Open Pulse"
+    },
+    "toggle-overlay": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Show / hide the on-page meter"
+    },
+    "export-chat": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "Export the current chat to Markdown"
+    },
+    "fork-chat": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Continue the current chat in another AI"
+    },
+    "refresh-now": {
+      "description": "Refresh usage now"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lib/dict/en-words.txt",
+        "lib/dict/en-typos.json"
+      ],
+      "matches": [
+        "https://claude.ai/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*"
+      ]
+    }
+  ]
+}

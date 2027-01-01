@@ -1,0 +1,44 @@
+Pulse
+Copyright 2026 Pabitra Ranjan Hota
+https://github.com/pabitra-hota/pulse
+
+Pulse was designed and developed by Pabitra Ranjan Hota.
+
+If you share Pulse, a changed version of it, or a product that contains its
+code, section 4 of the Apache License 2.0 requires you to:
+  - include a copy of the LICENSE file,
+  - keep every copyright line in the source files,
+  - keep the credit in this NOTICE file where your users can read it,
+  - say which files you changed.
+
+A credit line you can copy:
+  Based on Pulse by Pabitra Ranjan Hota (https://github.com/pabitra-hota/pulse)
+
+----------------------------------------------------------------------
+Word lists in lib/dict
+
+The files in lib/dict are not under the Apache License. They are built from:
+
+1. SCOWL, http://wordlist.aspell.net/
+
+   Copyright 2000-2018 by Kevin Atkinson
+
+   Permission to use, copy, modify, distribute and sell these word
+   lists, the associated scripts, the output created from the scripts,
+   and its documentation for any purpose is hereby granted without fee,
+   provided that the above copyright notice appears in all copies and
+   that both that copyright notice and this permission notice appear in
+   supporting documentation. Kevin Atkinson makes no representations
+   about the suitability of this array for any purpose. It is provided
+   "as is" without express or implied warranty.
+
+   Full text: https://github.com/en-wl/wordlist/blob/master/scowl/Copyright
+
+2. wordfreq by Robyn Speer, https://github.com/rspeer/wordfreq
+   Data under Creative Commons Attribution-ShareAlike 4.0
+
+3. Wikipedia, "Lists of common misspellings / For machines"
+   Creative Commons Attribution-ShareAlike 4.0
+   https://creativecommons.org/licenses/by-sa/4.0/
+
+Because of 2 and 3, lib/dict is shared under CC BY-SA 4.0.

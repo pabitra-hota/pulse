@@ -1,0 +1,15 @@
+# Words people use all the time when writing prompts for an AI. The dictionary lifts them to a high
+# frequency (PROMPT_RANK in build-dict.py), so a typo near one of them is fixed toward it
+# ("pmompt" → prompt, "sumarize" → summarize) rather than toward a rarer look-alike ("prom").
+# Lowercase, any number per line, # = comment.
+
+prompt prompts write rewrite rewriting rephrase paraphrase summarize summarise summary summaries
+explain explanation describe description elaborate clarify simplify simplified translate translation
+generate generated create draft outline list bullet bullets points steps example examples
+essay essays article articles paragraph paragraphs sentence sentences tone formal informal casual concise
+detailed brief short longer shorter words characters format formatting table tables code snippet function
+debug error errors fix bug bugs optimize improve improved review feedback suggest suggestions alternative
+compare comparison analyze analyse analysis evaluate pros cons research sources cite citation references
+question questions answer answers quiz assignment homework syllabus exam exams study notes topic topics
+email letter resume cover report presentation slides title headline caption story poem script dialogue
+assume pretend act role context instructions requirements constraints output input template structure
